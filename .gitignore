@@ -9,3 +9,6 @@ build/
 .ruff_cache/
 .coverage*
 htmlcov/
+LinuxPulse-v0.1.0.bundle
+publish-github.cmd
+LinuxPulse-git/
