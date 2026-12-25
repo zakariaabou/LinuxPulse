@@ -1,6 +1,26 @@
+import argparse
+import sys
 from importlib.metadata import version
 
+from linuxpulse.services.diagnostics import SECTIONS, collect_system_report
 
-def main() -> int:
-    print(f"LinuxPulse v{version('linuxpulse')}")
-    return 0
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="linuxpulse", description="Read-only Linux host diagnostics."
+    )
+    parser.add_argument(
+        "section", nargs="?", choices=SECTIONS, help="Show only this section"
+    )
+    parser.add_argument(
+        "--version", action="version", version=f"LinuxPulse v{version('linuxpulse')}"
+    )
+    args = parser.parse_args(argv)
+    if sys.platform != "linux":
+        print("LinuxPulse requires Linux or WSL.", file=sys.stderr)
+        return 1
+    report = collect_system_report(args.section)
+    print(report)
+    if not report.warnings:
+        return 0
+    return 3 if any(getattr(report, key) is not None for key in SECTIONS) else 1
