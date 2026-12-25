@@ -1,6 +1,6 @@
 # LinuxPulse
 
-LinuxPulse 0.2 provides five read-only Python collectors. The CLI still prints its version. Subcommands and report formatting are planned for 0.3.
+LinuxPulse is a read-only Linux diagnostics CLI with text and JSON output.
 
 ## Quick start on Linux or WSL (Python 3.10+)
 
@@ -14,8 +14,31 @@ linuxpulse
 python -m linuxpulse
 ```
 
-Both commands should print `LinuxPulse v0.2.0`. Use a separate virtual
-environment for each operating system.
+Both commands display the full report. Use a separate virtual environment for each OS.
+
+## Commands
+
+| Command | Output |
+| --- | --- |
+| `linuxpulse` | System, CPU, memory, disk and uptime |
+| `linuxpulse cpu` | CPU topology, usage and load |
+| `linuxpulse memory` | RAM and swap |
+| `linuxpulse disk` | Root filesystem |
+| `linuxpulse uptime` | Elapsed time since boot |
+| `linuxpulse system` | Host, distribution, kernel and architecture |
+| `linuxpulse --json > report.json` | Machine-readable report |
+| `linuxpulse memory --json` | Memory object and warnings |
+| `linuxpulse --help` | Usage information |
+| `linuxpulse --version` | Installed version |
+
+JSON retains byte counts, fractional seconds and numeric percentages.
+A failed section is null and its error appears in the warnings array.
+Optional missing fields are null without failing the section.
+Text output uses binary units and rounds percentages to one decimal place.
+
+Exit codes are 0 for success, 1 for an unsupported OS or no successful
+sections, 2 for invalid arguments and 3 for a partial report. Help and
+version work on other platforms. Diagnostics require Linux or WSL.
 
 ## Development
 

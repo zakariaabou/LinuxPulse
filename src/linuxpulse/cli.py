@@ -2,6 +2,7 @@ import argparse
 import sys
 from importlib.metadata import version
 
+from linuxpulse.formatters.json import format_json
 from linuxpulse.formatters.text import format_text
 from linuxpulse.services.diagnostics import SECTIONS, collect_system_report
 
@@ -16,12 +17,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--version", action="version", version=f"LinuxPulse v{version('linuxpulse')}"
     )
+    parser.add_argument("--json", action="store_true", help="Write a JSON document")
     args = parser.parse_args(argv)
     if sys.platform != "linux":
         print("LinuxPulse requires Linux or WSL.", file=sys.stderr)
         return 1
     report = collect_system_report(args.section)
-    print(format_text(report, args.section))
+    render = format_json if args.json else format_text
+    print(render(report, args.section))
     if not report.warnings:
         return 0
     return 3 if any(getattr(report, key) is not None for key in SECTIONS) else 1
