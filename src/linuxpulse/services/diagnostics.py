@@ -23,8 +23,8 @@ def collect_system_report(section: str | None = None) -> SystemReport:
             return None
         try:
             return collector()
-        except (OSError, ValueError) as error:
-            reason = str(error) or type(error).__name__
+        except (OSError, ValueError, OverflowError) as error:
+            reason = " ".join(str(error).splitlines()) or type(error).__name__
             warnings.append(f"{name}: {reason}")
             return None
 

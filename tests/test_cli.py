@@ -49,3 +49,13 @@ def test_errors(capsys: pytest.CaptureFixture[str]) -> None:
             uptime=UptimeInfo(60), warnings=("disk: denied",)
         )
         assert main([]) == 3
+
+
+def test_output_failure(capsys: pytest.CaptureFixture[str]) -> None:
+    with (
+        patch.object(sys, "platform", "linux"),
+        patch("linuxpulse.cli.collect_system_report", return_value=SystemReport()),
+        patch.object(sys.stdout, "write", side_effect=OSError("disk full")),
+    ):
+        assert main([]) == 1
+    assert "Cannot write report: disk full" in capsys.readouterr().err
