@@ -2,6 +2,7 @@ import argparse
 import sys
 from importlib.metadata import version
 
+from linuxpulse.formatters.text import format_text
 from linuxpulse.services.diagnostics import SECTIONS, collect_system_report
 
 
@@ -20,7 +21,7 @@ def main(argv: list[str] | None = None) -> int:
         print("LinuxPulse requires Linux or WSL.", file=sys.stderr)
         return 1
     report = collect_system_report(args.section)
-    print(report)
+    print(format_text(report, args.section))
     if not report.warnings:
         return 0
     return 3 if any(getattr(report, key) is not None for key in SECTIONS) else 1
